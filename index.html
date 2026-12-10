@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Adviento 💕</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(255,255,255,0.10) 0%, transparent 40%),
+      linear-gradient(160deg, #0b3d1e 0%, #145a2c 45%, #0e4a24 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 10px 60px;
+    color: #f4ffe8;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    margin: 10px 0 5px;
+    text-align: center;
+    color: #ffd166;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    letter-spacing: 1px;
+  }
+
+  .subtitulo {
+    font-size: 0.95rem;
+    font-style: italic;
+    margin-bottom: 25px;
+    opacity: 0.85;
+    text-align: center;
+    color: #cfe8c9;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .regalo {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #e63950, #a3142e);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    cursor: pointer;
+    transition: transform 0.2s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border: 2px solid #ffd166;
+  }
+
+  .regalo:active { transform: scale(0.95); }
+
+  .regalo.abriendo { animation: sacudir 0.5s ease; }
+
+  @keyframes sacudir {
+    0%   { transform: scale(1) rotate(0deg); }
+    20%  { transform: scale(1.1) rotate(-6deg); }
+    40%  { transform: scale(1.15) rotate(6deg); }
+    60%  { transform: scale(1.1) rotate(-4deg); }
+    80%  { transform: scale(1.05) rotate(4deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .regalo.visto {
+    background: linear-gradient(145deg, #ff9eb5, #c73a5a);
+    opacity: 0.75;
+  }
+
+  .regalo.visto::after {
+    content: "✓";
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-size: 1rem;
+    color: #fff;
+    z-index: 5;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .regalo .cinta-v {
+    position: absolute;
+    width: 14%;
+    height: 100%;
+    left: 43%;
+    top: 0;
+    background: #ffd166;
+    z-index: 1;
+  }
+  .regalo .cinta-h {
+    position: absolute;
+    height: 14%;
+    width: 100%;
+    top: 43%;
+    left: 0;
+    background: #ffd166;
+    z-index: 1;
+  }
+
+  .regalo .lazo {
+    position: absolute;
+    top: 8%;
+    font-size: 1.4rem;
+    z-index: 3;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+  }
+
+  .regalo .num {
+    position: relative;
+    z-index: 3;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    margin-top: 18%;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 20, 10, 0.94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .overlay.activo { display: flex; }
+
+  .overlay img {
+    max-width: 95vw;
+    max-height: 85vh;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+    animation: zoomFoto 0.5s cubic-bezier(.2,.9,.3,1.3);
+  }
+
+  @keyframes zoomFoto {
+    0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+    70%  { transform: scale(1.05) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .cerrar {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 2.2rem;
+    color: #ffd166;
+    background: none;
+    border: none;
+    cursor: pointer;
+    line-height: 1;
+    padding: 8px 14px;
+    border-radius: 50%;
+    transition: background 0.2s;
+    z-index: 1001;
+  }
+
+  .cerrar:hover { background: rgba(255,255,255,0.15); }
+
+  .seccion-texto {
+    width: 100%;
+    max-width: 600px;
+    background: rgba(255,255,255,0.10);
+    border: 2px dashed #ffd166;
+    border-radius: 20px;
+    padding: 25px 20px;
+    margin-bottom: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.4s, transform 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(4px);
+  }
+
+  .seccion-texto:active { transform: scale(0.98); }
+
+  .seccion-texto .pista {
+    font-size: 0.95rem;
+    opacity: 0.8;
+    font-style: italic;
+    color: #cfe8c9;
+  }
+
+  /* 👇 AQUÍ ESCRIBES TU TEXTO BONITO 👇 */
+  .seccion-texto .contenido-texto {
+    display: none;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: #f4ffe8;
+  }
+
+  .seccion-texto.abierto { background: rgba(255,255,255,0.14); }
+  .seccion-texto.abierto .contenido-texto { display: block; }
+  .seccion-texto.abierto .pista { display: none; }
+
+  .seccion-audio {
+    width: 100%;
+    max-width: 600px;
+    background: rgba(255,255,255,0.10);
+    border: 2px solid #ffd166;
+    border-radius: 20px;
+    padding: 25px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    margin-bottom: 30px;
+    backdrop-filter: blur(4px);
+  }
+
+  .seccion-audio:active { transform: scale(0.98); }
+
+  .icono-audio {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #e63950;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    transition: background 0.3s, transform 0.3s;
+    flex-shrink: 0;
+    border: 2px solid #ffd166;
+  }
+
+  .seccion-audio.reproduciendo .icono-audio {
+    background: #a3142e;
+    animation: latido 1s infinite;
+  }
+
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .texto-audio {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #f4ffe8;
+  }
+
+  .seccion-vinilo {
+    width: 100%;
+    max-width: 600px;
+    background: rgba(255,255,255,0.10);
+    border: 2px solid #ffd166;
+    border-radius: 20px;
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    backdrop-filter: blur(4px);
+  }
+
+  .vinilo {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center,
+        #ffd166 0 12%,
+        #111 12% 15%,
+        #232323 15% 30%,
+        #111 30% 32%,
+        #232323 32% 48%,
+        #111 48% 50%,
+        #232323 50% 66%,
+        #111 66% 68%,
+        #232323 68% 84%,
+        #111 84% 100%
+      );
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.7);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .vinilo:active { transform: scale(0.97); }
+
+  .vinilo.girando { animation: girar 3s linear infinite; }
+
+  @keyframes girar {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .vinilo::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #0b3d1e;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .vinilo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.08) 100%);
+    pointer-events: none;
+  }
+
+  .texto-vinilo {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #f4ffe8;
+    text-align: center;
+  }
+
+  .nota-musical {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+    opacity: 0;
+  }
+
+  .vinilo.girando .nota-musical {
+    animation: flotarNota 2s ease-in-out infinite;
+  }
+
+  @keyframes flotarNota {
+    0%   { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+    30%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -30px) scale(1.2); }
+  }
+</style>
+</head>
+<body>
+
+  <h1>💕 Calendario de Adviento 💕</h1>
+  <p class="subtitulo">Toca cada regalo para descubrir un recuerdo</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="overlay" id="overlay" onclick="cerrarFoto(event)">
+    <button class="cerrar" onclick="cerrarFoto(event, true)">✕</button>
+    <img id="fotoGrande" src="" alt="Recuerdo">
+  </div>
+
+  <div class="seccion-texto" id="seccionTexto" onclick="abrirTexto()">
+    <p class="pista">✉️ Toca aquí para leer un mensaje especial…</p>
+    <div class="contenido-texto">
+      <!-- ✏️ ESCRIBE AQUÍ TU TEXTO BONITO ✏️ -->
+      <p>
+        felizzz navidad 🎄 mi amorrr,este es uno de los grandes regalos q te tenía guardado (espero q te guste)no todo sale como espera uno pero algo se hizo grandes créditos para clau q me ayudó bastante con la programación,pero bueno a lo q iba,te amo mi reina gracias x hacer q estos dias de encierro fueran tan divertidos y alegres,espero q te quedes a mi lado hasta q nos hagamos viejitos(seguire molestandote con mis peliculas raras y con pinocho),no quiero hacerlo muy largo xp no se cuantos caracteres tome pero
+                    ↓
+te amo mi reina pepiada💗y te demostraré q te amo cada día de mi vida<br><br>
+        <strong>Te AMO. 💗</strong>
+      </p>
+      <!-- ✏️ FIN DEL TEXTO ✏️ -->
+    </div>
+  </div>
+
+  <!-- 👇 AUDIO DEL MENSAJE (archivos/audio.opus) -->
+  <div class="seccion-audio" id="seccionAudio" onclick="reproducirAudio()">
+    <div class="icono-audio" id="iconoAudio">🎵</div>
+    <div class="texto-audio" id="textoAudio">Toca para escuchar algo para ti</div>
+    <audio id="miAudio" preload="auto"></audio>
+  </div>
+
+  <!-- 👇 CANCIÓN DEL VINILO (archivos/cancion.m4a) -->
+  <div class="seccion-vinilo">
+    <div class="vinilo" id="vinilo" onclick="reproducirVinilo()">
+      <span class="nota-musical">🎶</span>
+    </div>
+    <div class="texto-vinilo" id="textoVinilo">Toca el vinilo para poner nuestra canción</div>
+    <audio id="cancionVinilo" preload="auto" loop></audio>
+  </div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN — TODO DENTRO DE LA SUBCARPETA "archivos"
+   ============================================================ */
+const CARPETA       = "archivos/";        // 👈 subcarpeta
+const NOMBRE_AUDIO   = CARPETA + "audio.opus";
+const NOMBRE_CANCION = CARPETA + "cancion.m4a";
+const EXTENSION_FOTO = ".jpg";            // ".jpg", ".jpeg" o ".png"
+
+/* Asignar fuentes de audio */
+document.getElementById("miAudio").src = NOMBRE_AUDIO;
+document.getElementById("cancionVinilo").src = NOMBRE_CANCION;
+
+/* Construir lista de 10 fotos dentro de "archivos/" */
+const regalos = [];
+for (let i = 1; i <= 10; i++) {
+  regalos.push({ num: i, foto: CARPETA + "foto" + i + EXTENSION_FOTO });
+}
+
+/* ============================================================
+   CREAR REGALOS
+   ============================================================ */
+const grid = document.getElementById("grid");
+regalos.forEach((item, index) => {
+  const div = document.createElement("div");
+  div.className = "regalo";
+  div.innerHTML = `
+    <div class="cinta-v"></div>
+    <div class="cinta-h"></div>
+    <span class="lazo">🎀</span>
+    <span class="num">${item.num}</span>
+  `;
+  div.addEventListener("click", () => abrirRegalo(index, div));
+  grid.appendChild(div);
+});
+
+/* ============================================================
+   SONIDO DE APERTURA
+   ============================================================ */
+let audioCtx = null;
+function reproducirSonidoApertura() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const ahora = audioCtx.currentTime;
+
+    const osc1 = audioCtx.createOscillator();
+    const gain1 = audioCtx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(880, ahora);
+    osc1.frequency.exponentialRampToValueAtTime(1320, ahora + 0.08);
+    gain1.gain.setValueAtTime(0.001, ahora);
+    gain1.gain.exponentialRampToValueAtTime(0.3, ahora + 0.01);
+    gain1.gain.exponentialRampToValueAtTime(0.001, ahora + 0.18);
+    osc1.connect(gain1).connect(audioCtx.destination);
+    osc1.start(ahora);
+    osc1.stop(ahora + 0.2);
+
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(1760, ahora + 0.05);
+    osc2.frequency.exponentialRampToValueAtTime(2200, ahora + 0.15);
+    gain2.gain.setValueAtTime(0.001, ahora + 0.05);
+    gain2.gain.exponentialRampToValueAtTime(0.15, ahora + 0.07);
+    gain2.gain.exponentialRampToValueAtTime(0.001, ahora + 0.3);
+    osc2.connect(gain2).connect(audioCtx.destination);
+    osc2.start(ahora + 0.05);
+    osc2.stop(ahora + 0.35);
+  } catch (e) {
+    console.log("Audio no disponible:", e);
+  }
+}
+
+/* ============================================================
+   ABRIR REGALO
+   ============================================================ */
+function abrirRegalo(index, elemento) {
+  reproducirSonidoApertura();
+  elemento.classList.add("abriendo");
+  setTimeout(() => {
+    elemento.classList.remove("abriendo");
+    elemento.classList.add("visto");
+    mostrarFoto(index);
+  }, 500);
+}
+
+/* ============================================================
+   MOSTRAR FOTO
+   ============================================================ */
+function mostrarFoto(index) {
+  const item = regalos[index];
+  const overlay = document.getElementById("overlay");
+  const img = document.getElementById("fotoGrande");
+  img.src = item.foto;
+  img.alt = "Recuerdo " + item.num;
+  img.onerror = () => alert("No se encontró la foto:\n" + item.foto + "\n\nRevisa que el archivo exista dentro de la carpeta 'archivos'.");
+  overlay.classList.add("activo");
+  document.body.style.overflow = "hidden";
+}
+
+/* ============================================================
+   CERRAR FOTO
+   ============================================================ */
+function cerrarFoto(e, forzar) {
+  if (forzar || e.target.id === "overlay" || e.target.classList.contains("cerrar")) {
+    document.getElementById("overlay").classList.remove("activo");
+    document.body.style.overflow = "";
+    document.getElementById("fotoGrande").src = "";
+  }
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") cerrarFoto(null, true);
+});
+
+/* ============================================================
+   SECCIÓN DE TEXTO
+   ============================================================ */
+function abrirTexto() {
+  document.getElementById("seccionTexto").classList.toggle("abierto");
+}
+
+/* ============================================================
+   AUDIO DEL MENSAJE
+   ============================================================ */
+function reproducirAudio() {
+  const audio = document.getElementById("miAudio");
+  const sec = document.getElementById("seccionAudio");
+  const texto = document.getElementById("textoAudio");
+
+  if (audio.paused) {
+    audio.play().catch(err => {
+      alert("No se pudo reproducir el audio.\n\nVerifica que el archivo esté en:\n" + NOMBRE_AUDIO + "\n\nError: " + err.message);
+    });
+    sec.classList.add("reproduciendo");
+    texto.textContent = "Reproduciendo… toca para pausar";
+  } else {
+    audio.pause();
+    sec.classList.remove("reproduciendo");
+    texto.textContent = "Toca para escuchar algo para ti";
+  }
+
+  audio.onended = () => {
+    sec.classList.remove("reproduciendo");
+    texto.textContent = "Toca para escuchar algo para ti";
+  };
+}
+
+/* ============================================================
+   CANCIÓN DEL VINILO
+   ============================================================ */
+function reproducirVinilo() {
+  const cancion = document.getElementById("cancionVinilo");
+  const vinilo = document.getElementById("vinilo");
+  const texto = document.getElementById("textoVinilo");
+
+  if (cancion.paused) {
+    cancion.play().catch(err => {
+      alert("No se pudo reproducir la canción.\n\nVerifica que el archivo esté en:\n" + NOMBRE_CANCION + "\n\nError: " + err.message);
+    });
+    vinilo.classList.add("girando");
+    texto.textContent = "🎶 Nuestra canción sonando… toca para pausar";
+  } else {
+    cancion.pause();
+    vinilo.classList.remove("girando");
+    texto.textContent = "Toca el vinilo para poner nuestra canción";
+  }
+}
+</script>
+</body>
+</html>
