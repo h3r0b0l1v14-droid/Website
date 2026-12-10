@@ -501,7 +501,9 @@ function mostrarFoto(index) {
   const img = document.getElementById("fotoGrande");
   img.src = item.foto;
   img.alt = "Recuerdo " + item.num;
-  img.onerror = () => alert("No se encontró la foto:\n" + item.foto + "\n\nRevisa que el archivo exista dentro de la carpeta 'archivos'.");
+  img.onerror = () => {
+  console.log("Error cargando foto:", item.foto);
+};
   overlay.classList.add("activo");
   document.body.style.overflow = "hidden";
 }
